@@ -1,7 +1,9 @@
 namespace DataScorpio.Execution;
 
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq.Expressions;
+using System.Reflection;
 using DataScorpio.Parsing.Sieve;
 using DataScorpio.Profiles;
 using DataScorpio.Querying;
@@ -308,27 +310,38 @@ public sealed class QueryableQueryApplier : IQueryableQueryApplier
 
         var nullableType = Nullable.GetUnderlyingType(targetType);
         var conversionType = nullableType ?? targetType;
+        var text = Convert.ToString(value.Value, CultureInfo.InvariantCulture);
         object converted;
 
-        if (conversionType.IsEnum)
+        if (value.Value != null && conversionType.IsInstanceOfType(value.Value))
         {
-            converted = Enum.Parse(conversionType, Convert.ToString(value.Value, CultureInfo.InvariantCulture), ignoreCase: true);
+            converted = value.Value;
+        }
+        else if (conversionType.IsEnum)
+        {
+            converted = Enum.Parse(conversionType, text, ignoreCase: true);
         }
         else if (conversionType == typeof(Guid))
         {
-            converted = Guid.Parse(Convert.ToString(value.Value, CultureInfo.InvariantCulture));
+            converted = Guid.Parse(text);
         }
         else if (conversionType == typeof(DateTime))
         {
-            converted = DateTime.Parse(Convert.ToString(value.Value, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            converted = DateTime.Parse(text, CultureInfo.InvariantCulture);
         }
         else if (conversionType == typeof(DateOnly))
         {
-            converted = DateOnly.Parse(Convert.ToString(value.Value, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            converted = DateOnly.Parse(text, CultureInfo.InvariantCulture);
         }
         else if (conversionType == typeof(TimeOnly))
         {
-            converted = TimeOnly.Parse(Convert.ToString(value.Value, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            converted = TimeOnly.Parse(text, CultureInfo.InvariantCulture);
+        }
+        else if (TryConvertWithTypeConverter(conversionType, text, out converted))
+        {
+        }
+        else if (TryConvertWithStaticParse(conversionType, text, out converted))
+        {
         }
         else
         {
@@ -336,6 +349,52 @@ public sealed class QueryableQueryApplier : IQueryableQueryApplier
         }
 
         return Expression.Constant(converted, targetType);
+    }
+
+    private static bool TryConvertWithTypeConverter(Type conversionType, string value, out object converted)
+    {
+        var converter = TypeDescriptor.GetConverter(conversionType);
+
+        if (!converter.CanConvertFrom(typeof(string)))
+        {
+            converted = null;
+            return false;
+        }
+
+        converted = converter.ConvertFrom(null, CultureInfo.InvariantCulture, value);
+        return true;
+    }
+
+    private static bool TryConvertWithStaticParse(Type conversionType, string value, out object converted)
+    {
+        var parseWithProvider = conversionType.GetMethod(
+            "Parse",
+            BindingFlags.Public | BindingFlags.Static,
+            binder: null,
+            types: [typeof(string), typeof(IFormatProvider)],
+            modifiers: null);
+
+        if (parseWithProvider != null && conversionType.IsAssignableFrom(parseWithProvider.ReturnType))
+        {
+            converted = parseWithProvider.Invoke(null, [value, CultureInfo.InvariantCulture]);
+            return true;
+        }
+
+        var parse = conversionType.GetMethod(
+            "Parse",
+            BindingFlags.Public | BindingFlags.Static,
+            binder: null,
+            types: [typeof(string)],
+            modifiers: null);
+
+        if (parse != null && conversionType.IsAssignableFrom(parse.ReturnType))
+        {
+            converted = parse.Invoke(null, [value]);
+            return true;
+        }
+
+        converted = null;
+        return false;
     }
 
     private static Expression BuildMemberAccess(Expression source, string memberPath)
