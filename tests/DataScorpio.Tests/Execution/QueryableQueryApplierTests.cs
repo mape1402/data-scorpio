@@ -1,5 +1,7 @@
 namespace DataScorpio.Tests.Execution;
 
+using System.ComponentModel;
+using System.Globalization;
 using DataScorpio.Execution;
 using DataScorpio.Parsing.Sieve;
 using DataScorpio.Profiles;
@@ -183,6 +185,19 @@ public sealed class QueryableQueryApplierTests
         Assert.Equal(["Grace", "Ada"], results);
     }
 
+    [Fact]
+    public void Apply_converts_filter_values_with_type_converters()
+    {
+        var descriptor = parser.Parse(new QueryRequest
+        {
+            Filters = "ExternalId==acme-002"
+        });
+
+        var result = Assert.Single(Apply(descriptor));
+
+        Assert.Equal("Grace", result.Name);
+    }
+
     private IQueryable<Customer> Apply(QueryDescriptor descriptor)
         => applier.Apply(Customers().AsQueryable(), descriptor, profile);
 
@@ -195,7 +210,8 @@ public sealed class QueryableQueryApplierTests
                 Email = "ada@turtlepath.dev",
                 Status = "Active",
                 CreatedAt = new DateTime(2026, 1, 3),
-                Score = 95
+                Score = 95,
+                ExternalId = new ExternalCustomerId("ACME-001")
             },
             new Customer
             {
@@ -203,7 +219,8 @@ public sealed class QueryableQueryApplierTests
                 Email = "grace@navy.mil",
                 Status = "Active",
                 CreatedAt = new DateTime(2026, 1, 1),
-                Score = 99
+                Score = 99,
+                ExternalId = new ExternalCustomerId("ACME-002")
             },
             new Customer
             {
@@ -212,7 +229,8 @@ public sealed class QueryableQueryApplierTests
                 Status = "Inactive",
                 CreatedAt = new DateTime(2026, 1, 2),
                 DeletedAt = new DateTime(2026, 2, 1),
-                Score = 80
+                Score = 80,
+                ExternalId = new ExternalCustomerId("ACME-003")
             }
         ];
 
@@ -230,6 +248,7 @@ public sealed class QueryableQueryApplierTests
                 .AllowSort(customer => customer.Status)
                 .AllowFilter(customer => customer.DeletedAt)
                 .AllowFilter(customer => customer.Score)
+                .AllowFilter(customer => customer.ExternalId)
                 .CustomFilter("activeOnly", (query, value) => query.Where(customer => customer.Status == "Active"))
                 .CustomFilter<IHasStatus>("inStatus", value => entity => entity.Status == Convert.ToString(value.Value))
                 .CustomSort("newest", (query, direction) => direction == SortDirection.Descending
@@ -263,5 +282,44 @@ public sealed class QueryableQueryApplierTests
         public DateTime? DeletedAt { get; init; }
 
         public int Score { get; init; }
+
+        public ExternalCustomerId ExternalId { get; init; }
+    }
+
+    [TypeConverter(typeof(ExternalCustomerIdTypeConverter))]
+    private readonly struct ExternalCustomerId : IEquatable<ExternalCustomerId>
+    {
+        public ExternalCustomerId(string value)
+        {
+            Value = value;
+        }
+
+        public string Value { get; }
+
+        public bool Equals(ExternalCustomerId other)
+            => string.Equals(Value, other.Value, StringComparison.Ordinal);
+
+        public override bool Equals(object obj)
+            => obj is ExternalCustomerId other && Equals(other);
+
+        public override int GetHashCode()
+            => Value?.GetHashCode(StringComparison.Ordinal) ?? 0;
+
+        public static bool operator ==(ExternalCustomerId left, ExternalCustomerId right)
+            => left.Equals(right);
+
+        public static bool operator !=(ExternalCustomerId left, ExternalCustomerId right)
+            => !left.Equals(right);
+    }
+
+    private sealed class ExternalCustomerIdTypeConverter : TypeConverter
+    {
+        public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
+            => sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
+
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+            => value is string text
+                ? new ExternalCustomerId(text.ToUpperInvariant())
+                : base.ConvertFrom(context, culture, value);
     }
 }
