@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFrameworks></TargetFrameworks><TargetFramework>net10.0</TargetFramework><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup>
+<ItemGroup><ProjectReference Include="../../eng/SymbolVerification/SymbolVerification.csproj" /><ProjectReference Include="../../src/DataScorpio/DataScorpio.csproj" /><ProjectReference Include="../../src/DataScorpio.Testing/DataScorpio.Testing.csproj" /><ProjectReference Include="../../src/DataScorpio.Testing.Sqlite/DataScorpio.Testing.Sqlite.csproj" /></ItemGroup>
+<ItemGroup><Using Include="Xunit" /></ItemGroup>
+</Project>

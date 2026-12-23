@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/eng/">
+    <Project Path="eng/SymbolVerification/SymbolVerification.csproj" />
+  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/DataScorpio.Samples.Basic/DataScorpio.Samples.Basic.csproj" />
   </Folder>
@@ -8,6 +11,7 @@
     <Project Path="src/DataScorpio/DataScorpio.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DataScorpio.SymbolVerification.Tests/DataScorpio.SymbolVerification.Tests.csproj" />
     <Project Path="tests/DataScorpio.Testing.Sqlite.Tests/DataScorpio.Testing.Sqlite.Tests.csproj" />
     <Project Path="tests/DataScorpio.Testing.Tests/DataScorpio.Testing.Tests.csproj" />
     <Project Path="tests/DataScorpio.Tests/DataScorpio.Tests.csproj" />

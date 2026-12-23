@@ -1,6 +1,6 @@
 # DataScorpio
 
-[![Build](https://github.com/mape1402/data-scorpio/actions/workflows/build-and-release.yml/badge.svg)](https://github.com/mape1402/data-scorpio/actions/workflows/build-and-release.yml)
+[![Build](https://github.com/mape1402/data-scorpio/actions/workflows/library-verification.yml/badge.svg)](https://github.com/mape1402/data-scorpio/actions/workflows/library-verification.yml)
 [![NuGet](https://img.shields.io/nuget/v/DataScorpio.svg)](https://www.nuget.org/packages/DataScorpio)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -583,3 +583,7 @@ dotnet run --project samples/DataScorpio.Samples.Basic/DataScorpio.Samples.Basic
 ```
 
 The sample includes basic filtering, sorting, paging, search, OR filters, aliases, custom conventions, null filters, native JSON, and validation scenarios.
+
+## Delivery verification
+
+Source main/PR and release verification are read-only and cannot publish. The approved private controller handles exact-source immutable private builds, accepted complete-delivery final qualification and public promotion. Preserve all public IDs, stable source metadata and snupkg capability. Actual activation/publication requires its existing gates; see docs/delivery-verification.md.
