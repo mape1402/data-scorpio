@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "repository": "mape1402/data-scorpio",
+  "evaluatedSourceSha": "aafc076dd00956a1d1d04ed709d4a9e796291f6f",
+  "packages": [
+    {
+      "id": "DataScorpio",
+      "project": "src/DataScorpio/DataScorpio.csproj",
+      "kind": "library",
+      "frameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0"
+      ]
+    },
+    {
+      "id": "DataScorpio.Testing",
+      "project": "src/DataScorpio.Testing/DataScorpio.Testing.csproj",
+      "kind": "library",
+      "frameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0"
+      ]
+    },
+    {
+      "id": "DataScorpio.Testing.Sqlite",
+      "project": "src/DataScorpio.Testing.Sqlite/DataScorpio.Testing.Sqlite.csproj",
+      "kind": "library",
+      "frameworks": [
+        "net8.0",
+        "net9.0",
+        "net10.0"
+      ]
+    }
+  ],
+  "excludedProjects": [
+    "samples/DataScorpio.Samples.Basic/DataScorpio.Samples.Basic.csproj",
+    "tests/DataScorpio.Testing.Sqlite.Tests/DataScorpio.Testing.Sqlite.Tests.csproj",
+    "tests/DataScorpio.Testing.Tests/DataScorpio.Testing.Tests.csproj",
+    "tests/DataScorpio.Tests/DataScorpio.Tests.csproj",
+    "eng/SymbolVerification/SymbolVerification.csproj",
+    "tests/DataScorpio.SymbolVerification.Tests/DataScorpio.SymbolVerification.Tests.csproj"
+  ],
+  "testProjects": [
+    "tests/DataScorpio.Tests/DataScorpio.Tests.csproj",
+    "tests/DataScorpio.Testing.Tests/DataScorpio.Testing.Tests.csproj",
+    "tests/DataScorpio.Testing.Sqlite.Tests/DataScorpio.Testing.Sqlite.Tests.csproj",
+    "tests/DataScorpio.SymbolVerification.Tests/DataScorpio.SymbolVerification.Tests.csproj"
+  ],
+  "verificationFrameworks": [
+    "net8.0",
+    "net9.0",
+    "net10.0"
+  ],
+  "testFrameworks": [
+    "net8.0",
+    "net9.0",
+    "net10.0"
+  ],
+  "coverage": {
+    "existingWorkflowFloor": null,
+    "lineMinimum": 84,
+    "branchMinimum": 61,
+    "requireMeasuredBaseline": true,
+    "proposalBasis": "Measured repository-only baseline: 1155/1371 lines (84.2451%), 453/741 branches (61.1336%). Integer non-regression floors proposed through independent PR review; no original numeric workflow floor.",
+    "reportGeneratorVersion": "5.6.4"
+  },
+  "versionProviders": {
+    "preserveExplicitDependencies": true,
+    "preserveSourceVersionAndMinVerFallback": true,
+    "publicVersionSelected": false
+  },
+  "symbolFormat": "snupkg",
+  "publicationEnabledByInventory": false
+}
